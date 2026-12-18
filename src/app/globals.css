@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: dark --default, business;
+}
+
+@theme inline {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Segoe UI Semibold", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, oklch(0.35 0.08 250 / 0.35), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 0%, oklch(0.3 0.06 160 / 0.25), transparent);
+}
+
+.display {
+  font-family: var(--font-display);
+}
