@@ -1,10 +1,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { estimateFromSet } from "@/lib/calc/strength";
+import { estimateFromSet, roundLoad } from "@/lib/calc/strength";
+import { isBodyweightAssessment } from "@/lib/exercises/catalog";
 import { generatePlan } from "@/lib/plan/generator";
+import { planInputFromState } from "@/lib/plan/input";
+import type { Session } from "@/lib/plan/types";
 import { loadState, updateState } from "@/lib/storage/store";
-import { kgToLbs, lbsToKg } from "@/lib/units";
 import {
   planFromGenerated,
   RACE_DATE,
@@ -75,6 +77,7 @@ export function upsertLift(input: {
   unit?: string;
   experience?: string;
 }): LiftAssessment {
+  if (isBodyweightAssessment(input.exerciseId)) throw new Error("Bodyweight exercises cannot use this external-load assessment.");
   const est = estimateFromSet(input.weight, input.reps);
   const lift: LiftAssessment = {
     id: crypto.randomUUID(),
@@ -98,7 +101,11 @@ export function upsertLift(input: {
 }
 
 export function getLifts(): LiftAssessment[] {
-  return loadState().lifts;
+  const lifts = loadState().lifts;
+  if (!Array.isArray(lifts)) return [];
+  return lifts.filter((lift) => lift && !isBodyweightAssessment(lift.exerciseId)
+    && Number.isFinite(lift.weight) && lift.weight > 0 && Number.isInteger(lift.reps) && lift.reps >= 1 && lift.reps <= 10
+    && Number.isFinite(lift.training1RM) && lift.training1RM > 0);
 }
 
 export function generateAndSavePlan(): { days: number; startDate: string; raceDate: string } {
@@ -111,40 +118,84 @@ export function generateAndSavePlan(): { days: number; startDate: string; raceDa
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raceDate) || raceDate <= startDate) {
     throw new Error("Enter a race date after today before generating your plan.");
   }
-  const weightUnit = athlete.unitsWeight ?? "lbs";
+  const input = planInputFromState(state, startDate);
+  if (!input) throw new Error("Complete onboarding first.");
+  input.raceDate = raceDate;
+  const days = generatePlan(input);
 
-  const days = generatePlan({
-    startDate,
-    raceDate,
-    weeklyMileageMi: athlete.weeklyMileageMi ?? 15,
-    longestRecentRunMi: athlete.longestRecentRunMi ?? 6,
-    availableDays: athlete.availableDays ?? [0, 1, 2, 3, 4, 5, 6],
-    preferredRestDay: athlete.preferredRestDay ?? -1,
-    minutesPerDay: athlete.minutesPerDay ?? 75,
-    weightUnit,
-    distanceUnit: athlete.unitsDistance ?? "km",
-    thresholdPaceMinPerMile: athlete.thresholdPaceMinPerMile,
-    vvo2PaceMinPerMile: athlete.vvo2PaceMinPerMile,
-    vt1PaceMinPerMile: athlete.vt1PaceMinPerMile,
-    vt1HeartRate: athlete.vt1HeartRate,
-    lifts: state.lifts.map((l) => ({
-      exerciseId: l.exerciseId,
-      training1RM:
-        l.unit === weightUnit ? l.training1RM :
-        l.unit === "kg" && weightUnit === "lbs" ? kgToLbs(l.training1RM) :
-        l.unit === "lbs" && weightUnit === "kg" ? lbsToKg(l.training1RM) : l.training1RM,
-    })),
-    preferredExerciseIds: athlete.preferredExercises ?? [],
-    excludedExerciseIds: athlete.excludedExercises ?? [],
+  const generated = planFromGenerated(days);
+  const existing = state.planDays ?? [];
+  const oldByDate = new Map(existing.map((day) => [day.date, day]));
+  const loggedDayIds = new Set((state.workoutLogs ?? []).map((log) => log.planDayId).filter((id): id is string => Boolean(id)));
+  const planDays = generated.map((next) => {
+    const old = oldByDate.get(next.date);
+    if (!old) return next;
+    if (old.status !== "scheduled" || loggedDayIds.has(old.id)) return old;
+    return { ...next, id: old.id, notes: old.notes };
   });
+  const generatedDates = new Set(generated.map((day) => day.date));
+  const history = existing.filter((old) => !generatedDates.has(old.date)
+    && (old.date < startDate || old.status !== "scheduled" || loggedDayIds.has(old.id)));
 
   updateState((prev) => ({
     ...prev,
     athlete: prev.athlete ? { ...prev.athlete, onboardingComplete: true, updatedAt: new Date().toISOString() } : prev.athlete,
-    planDays: planFromGenerated(days),
+    planDays: [...history, ...planDays].sort((a, b) => a.date.localeCompare(b.date)),
+    planVersion: 2,
   }));
 
   return { days: days.length, startDate, raceDate };
+}
+
+export function getNextScheduledSession(afterDate = format(new Date(), "yyyy-MM-dd")): { day: PlanDayRecord; sessionIndex: number; session: Session } | null {
+  const upcoming = getPlanDays().filter((day) => day.date > afterDate && day.status === "scheduled");
+  for (const day of upcoming) {
+    const sessionIndex = day.sessions.findIndex((session) => session.kind !== "rest" && !(session.kind === "run" && session.run?.workoutType === "MP"));
+    if (sessionIndex >= 0) return { day, sessionIndex, session: day.sessions[sessionIndex] };
+  }
+  return null;
+}
+
+/** Apply a user-approved one-session recovery adjustment after a very hard workout. */
+export function applyEasierSession(planDayId: string, sessionIndex: number): void {
+  updateState((state) => ({
+    ...state,
+    planDays: state.planDays.map((day) => {
+      if (day.id !== planDayId || day.status !== "scheduled") return day;
+      const session = day.sessions[sessionIndex];
+      if (!session || session.kind === "rest") return day;
+      let updated = session;
+      if (session.kind === "run" && session.run) {
+        const prescribedMain = session.run.main;
+        const run = { ...session.run, workoutType: "VT1" as const, paceLabel: "Easy, conversational effort", hrTarget: undefined,
+          distanceMi: session.run.distanceMi == null ? undefined : Math.round(session.run.distanceMi * 0.8 * 100) / 100,
+          durationMin: session.run.durationMin == null ? undefined : Math.round(session.run.durationMin * 0.8),
+          main: session.run.distanceMi != null ? "Run the adjusted distance shown above at an easy conversational effort. Stop early if you still feel unusually fatigued."
+            : `Easier option: reduce this workout by about 20% (${prescribedMain}) and keep all running at an easy conversational effort. Skip hard intervals.`,
+          objective: "Recovery-focused aerobic running." };
+        updated = { ...session, title: "Easier recovery run", run, notes: [session.notes, "Recovery suggestion accepted after a very hard session."].filter(Boolean).join(" ") };
+      } else if (session.kind === "strength" && session.strength) {
+        const strength = session.strength.map((line) => {
+          const next = { ...line };
+          if (typeof next.sets === "number" && next.sets > 1) next.sets -= 1;
+          if (next.effort === "PLYO" && typeof next.sets === "string") next.sets = "1–3 quality rounds";
+          if (next.weight != null) {
+            const reduced = roundLoad(next.weight * 0.95, next.weightUnit ?? "lbs");
+            if (reduced > 0 && reduced < next.weight) {
+              next.weight = reduced;
+              if (next.pctTraining1RM != null) next.pctTraining1RM *= 0.95;
+            }
+          }
+          next.instructions = `${next.instructions} For this recovery-adjusted session, use a lighter load if available and stop well before strain or technique loss.`;
+          return next;
+        });
+        updated = { ...session, title: `Easier ${session.title}`, strength, notes: [session.notes, "Recovery suggestion accepted: fewer sets or rounds where possible, with a lighter and comfortable effort."].filter(Boolean).join(" ") };
+      }
+      const sessions = [...day.sessions];
+      sessions[sessionIndex] = updated;
+      return { ...day, sessions, title: sessions.map((item) => item.title).join(" + ") };
+    }),
+  }));
 }
 
 export function getPlanDays(from?: string, to?: string): PlanDayRecord[] {
@@ -236,6 +287,9 @@ export function logWeight(weightKg: number): AthleteProfile {
 export function getProgress() {
   const state = loadState();
   if (!state.athlete) return { empty: true as const };
+  const validLifts = (Array.isArray(state.lifts) ? state.lifts : []).filter((lift) => lift && !isBodyweightAssessment(lift.exerciseId)
+    && Number.isFinite(lift.weight) && lift.weight > 0 && Number.isInteger(lift.reps) && lift.reps >= 1 && lift.reps <= 10
+    && Number.isFinite(lift.training1RM) && lift.training1RM > 0);
 
   const completed = state.planDays.filter((d) => d.status === "completed").length;
   const missed = state.planDays.filter((d) => d.status === "missed").length;
@@ -272,7 +326,7 @@ export function getProgress() {
         distance: l.actualDistanceMi,
       }))
       .reverse(),
-    lifts: state.lifts,
+    lifts: validLifts,
     weight: state.athlete.weightKg,
     weightLogs: state.weightLogs,
     assessments: {

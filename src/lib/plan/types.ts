@@ -6,7 +6,7 @@ export interface StrengthSetPrescription {
   exerciseId: string;
   exerciseName: string;
   effort: EffortType | "PLYO" | "CARRY" | "CORE";
-  sets: number;
+  sets: number | string;
   reps: number | string;
   weight?: number;
   weightUnit?: "kg" | "lbs";
@@ -64,4 +64,8 @@ export interface AthletePlanInput {
   lifts: { exerciseId: string; training1RM: number }[];
   preferredExerciseIds: string[];
   excludedExerciseIds: string[];
+  equipment?: string[];
+  restrictedPatterns?: MovementRestriction[];
 }
+
+export type MovementRestriction = "upper_push" | "upper_pull" | "lower_push" | "hinge" | "plyometrics" | "running";

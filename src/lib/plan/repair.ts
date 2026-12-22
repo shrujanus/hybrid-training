@@ -1,5 +1,7 @@
 import { workingWeight } from "@/lib/calc/strength";
 import { getExercise } from "@/lib/exercises/catalog";
+import { generatePlan } from "@/lib/plan/generator";
+import { planInputFromState } from "@/lib/plan/input";
 import type { StrengthSetPrescription } from "@/lib/plan/types";
 import type { AppState } from "@/lib/storage/types";
 import { kgToLbs, lbsToKg } from "@/lib/units";
@@ -57,4 +59,26 @@ export function repairSavedRdlDuplicates(state: AppState, today: string): AppSta
     return { ...day, sessions };
   });
   return changed ? { ...state, planDays } : state;
+}
+
+/** Rebuild only future, scheduled, unlogged days once; keep every recorded day and log intact. */
+export function repairSavedPlan(state: AppState, today: string): AppState {
+  if (!state.athlete || !Array.isArray(state.planDays) || !state.planDays.length || (state.planVersion ?? 0) >= 2) return state;
+  const input = planInputFromState(state, today);
+  if (!input || !/^\d{4}-\d{2}-\d{2}$/.test(input.raceDate) || input.raceDate < today) return state;
+  try {
+    const generated = new Map(generatePlan(input).map((day) => [day.date, day]));
+    const loggedDayIds = new Set((Array.isArray(state.workoutLogs) ? state.workoutLogs : [])
+      .map((log) => log.planDayId).filter((id): id is string => Boolean(id)));
+    const planDays = state.planDays.map((day) => {
+      if (day.status !== "scheduled" || day.date < today || loggedDayIds.has(day.id)) return day;
+      const fresh = generated.get(day.date);
+      if (!fresh) return day;
+      return { ...day, weekNumber: fresh.weekNumber, phase: fresh.phase, title: fresh.title, sessions: fresh.sessions };
+    });
+    return { ...state, planDays, planVersion: 2 };
+  } catch {
+    // Retain the original saved data if a legacy profile cannot generate safely.
+    return state;
+  }
 }

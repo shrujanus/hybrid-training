@@ -48,6 +48,10 @@ export function training1RM(trueMax: number): number {
 }
 
 export function estimateFromSet(weight: number, reps: number) {
+  if (!Number.isFinite(weight) || weight <= 0) throw new Error("Enter a positive weight for each assessed lift.");
+  if (!Number.isInteger(reps) || reps < 1 || reps > 10) {
+    throw new Error("Enter a whole number of repetitions from 1 to 10; 5–6 is preferred.");
+  }
   const trueMax = true1RM(weight, reps);
   const training = training1RM(trueMax);
   return {

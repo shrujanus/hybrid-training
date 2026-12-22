@@ -1,4 +1,5 @@
 import type { GeneratedDay, Session } from "@/lib/plan/types";
+import type { MovementRestriction } from "@/lib/plan/types";
 
 export const RACE_DATE = "2027-06-06";
 export const STORAGE_KEY = "hybrid-marathon-v1";
@@ -79,6 +80,7 @@ export interface AthleteProfile {
   recoveryNotes?: string;
   injuryHistory?: string;
   exerciseLimitations?: string;
+  restrictedPatterns?: MovementRestriction[];
   preferredExercises: string[];
   excludedExercises: string[];
   onboardingComplete: boolean;
@@ -102,6 +104,7 @@ export interface AppState {
   planDays: PlanDayRecord[];
   workoutLogs: WorkoutLog[];
   weightLogs: WeightLog[];
+  planVersion?: number;
 }
 
 export function emptyState(): AppState {

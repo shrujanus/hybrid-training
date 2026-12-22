@@ -22,7 +22,7 @@ describe("generateAndSavePlan", () => {
       raceDate: "2027-06-06", unitsWeight: "kg", unitsDistance: "km",
       availableDays: [0, 1, 2, 3, 4, 5, 6], preferredRestDay: -1,
     } as AthleteProfile;
-    state.lifts = [{ exerciseId: "bench_press", training1RM: 220.46226218, unit: "lbs" } as never];
+    state.lifts = [{ exerciseId: "bench_press", weight: 200, reps: 5, true1RM: 240, training1RM: 220.46226218, unit: "lbs" } as never];
     vi.mocked(loadState).mockReturnValue(state);
     vi.mocked(updateState).mockImplementation((fn) => fn(state));
 

@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { format, isValid, parseISO } from "date-fns";
-import { EXERCISES, DEFAULT_PREFERRED } from "@/lib/exercises/catalog";
+import { EQUIPMENT_CHOICES, EXERCISES, DEFAULT_PREFERRED, isBodyweightAssessment } from "@/lib/exercises/catalog";
 import { formatPace, type TrainingAgeBand } from "@/lib/calc/running";
 import { calculateVvo2 } from "@/lib/services/calculate";
 import { generateAndSavePlan, getAthlete, getLifts, getPlanDays, saveAthlete, upsertLift } from "@/lib/services/athlete";
 import { RACE_DATE } from "@/lib/storage/types";
+import type { MovementRestriction } from "@/lib/plan/types";
 import { kgToLbs, kmToMi, lbsToKg, miToKm, minPerKmToMinPerMile, minPerMileToMinPerKm } from "@/lib/units";
 
 const STEPS = [
@@ -20,6 +21,14 @@ const STEPS = [
 ] as const;
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const RESTRICTABLE_PATTERNS: { id: MovementRestriction; label: string }[] = [
+  { id: "upper_push", label: "Upper body pushing" },
+  { id: "upper_pull", label: "Upper body pulling" },
+  { id: "lower_push", label: "Squatting and lower body pushing" },
+  { id: "hinge", label: "Hip hinging" },
+  { id: "plyometrics", label: "Jumping and plyometrics" },
+  { id: "running", label: "Running" },
+];
 
 const PATTERN_LABELS: Record<string, string> = {
   lower_push: "Lower push",
@@ -88,6 +97,7 @@ export function OnboardingWizard() {
     preferredExercises: DEFAULT_PREFERRED as string[],
     excludedExercises: [] as string[],
     equipment: ["barbell", "dumbbell", "rack", "bench", "pullup_bar", "cable"] as string[],
+    restrictedPatterns: [] as MovementRestriction[],
   });
 
   const [lifts, setLifts] = useState<LiftDraft[]>([
@@ -146,6 +156,7 @@ export function OnboardingWizard() {
           preferredExercises: athlete.preferredExercises ?? current.preferredExercises,
           excludedExercises: athlete.excludedExercises ?? current.excludedExercises,
           equipment: athlete.equipment ?? current.equipment,
+          restrictedPatterns: athlete.restrictedPatterns ?? current.restrictedPatterns,
         }));
         if (savedLifts.length) {
           const savedDrafts = savedLifts.map((lift) => {
@@ -187,7 +198,7 @@ export function OnboardingWizard() {
   }
 
   const primaryLifts = useMemo(
-    () => EXERCISES.filter((e) => e.role === "primary" || e.role === "secondary"),
+    () => EXERCISES.filter((e) => (e.role === "primary" || e.role === "secondary") && !isBodyweightAssessment(e.id)),
     []
   );
 
@@ -215,6 +226,14 @@ export function OnboardingWizard() {
       }
       if ((form.goalMarathonTime && goalMinutes == null) || (form.recentHalfMarathonTime && halfMinutes == null)) {
         throw new Error("Enter race times in hours:minutes format, such as 4:10.");
+      }
+      const enteredLifts = lifts.filter((lift) => lift.weight.trim() !== "");
+      for (const lift of enteredLifts) {
+        const weight = Number(lift.weight);
+        const reps = Number(lift.reps);
+        if (!Number.isFinite(weight) || weight <= 0) throw new Error(`Enter a positive weight for ${lift.exerciseName}.`);
+        if (!Number.isInteger(reps) || reps < 1 || reps > 10) throw new Error(`Enter 1–10 whole repetitions for ${lift.exerciseName}.`);
+        if (isBodyweightAssessment(lift.exerciseId)) throw new Error(`${lift.exerciseName} is bodyweight; leave its external-load assessment blank.`);
       }
 
       // Auto-calculate vVO2/threshold if user typed a distance without clicking "Calculate paces"
@@ -271,6 +290,7 @@ export function OnboardingWizard() {
         preferredExercises: form.preferredExercises,
         excludedExercises: form.excludedExercises,
         equipment: form.equipment,
+        restrictedPatterns: form.restrictedPatterns,
         raceDate: form.raceDate,
         goalMarathonMinutes: goalMinutes,
         recentHalfMarathonMinutes: halfMinutes,
@@ -618,6 +638,8 @@ export function OnboardingWizard() {
                 <input
                   className="input w-full"
                   type="number"
+                  min="0"
+                  step="0.5"
                   value={lift.weight}
                   onChange={(e) =>
                     setLifts((arr) =>
@@ -630,6 +652,9 @@ export function OnboardingWizard() {
                 <input
                   className="input w-full"
                   type="number"
+                  min="1"
+                  max="10"
+                  step="1"
                   value={lift.reps}
                   onChange={(e) =>
                     setLifts((arr) =>
@@ -783,6 +808,30 @@ export function OnboardingWizard() {
               />
             </Field>
           </div>
+          <div className="rounded-box border border-base-300 bg-base-200/70 p-4">
+            <h3 className="font-semibold">Equipment you can use</h3>
+            <p className="mt-1 text-xs text-base-content/60">These selected items are the starting list. Adjust it to match your gym; the plan will only prescribe lifts supported by your selection.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {EQUIPMENT_CHOICES.map(([id, label]) => (
+                <label key={id} className="flex cursor-pointer items-center gap-2 rounded-lg bg-base-100 px-3 py-2 text-sm">
+                  <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={form.equipment.includes(id)} onChange={(event) => setForm((current) => ({ ...current, equipment: event.target.checked ? [...new Set([...current.equipment, id])] : current.equipment.filter((item) => item !== id) }))} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-box border border-base-300 bg-base-200/70 p-4">
+            <h3 className="font-semibold">Movements to leave out</h3>
+            <p className="mt-1 text-xs text-base-content/60">Only select a restriction when you need the plan to omit that movement. Free-text notes are kept for you and do not change the workout automatically.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {RESTRICTABLE_PATTERNS.map(({ id, label }) => (
+                <label key={id} className="flex cursor-pointer items-center gap-2 rounded-lg bg-base-100 px-3 py-2 text-sm">
+                  <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={form.restrictedPatterns.includes(id)} onChange={(event) => setForm((current) => ({ ...current, restrictedPatterns: event.target.checked ? [...new Set([...current.restrictedPatterns, id])] : current.restrictedPatterns.filter((item) => item !== id) }))} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
           <Field label="Injury history">
             <textarea
               className="textarea w-full"
@@ -804,7 +853,7 @@ export function OnboardingWizard() {
               onChange={(e) => setField("recoveryNotes", e.target.value)}
             />
           </Field>
-          <p className="text-xs text-base-content/60">Minutes available, running frequency, sleep, injuries, gym access and equipment do not automatically change the workouts. Check the schedule against your time and recovery, and exclude exercises that are unsuitable.</p>
+          <p className="text-xs text-base-content/60">The plan will use your equipment list, exercise exclusions and movement restrictions. Sleep and free-text recovery notes are saved for reference.</p>
         </section>
       )}
 
@@ -827,7 +876,7 @@ export function OnboardingWizard() {
               <li>Excluded: {form.excludedExercises.length}</li>
             </ul>
             <p className="text-xs mt-3 text-base-content/60">Check your schedule against your recent training, available time, and recovery.</p>
-            {hasExistingPlan && <p className="text-xs mt-2 text-warning">Saving regenerates the plan and resets its day statuses. Workout logs are kept.</p>}
+            {hasExistingPlan && <p className="text-xs mt-2 text-warning">Saving updates scheduled workouts while keeping completed, missed and logged workout history.</p>}
           </div>
           <button
             type="button"

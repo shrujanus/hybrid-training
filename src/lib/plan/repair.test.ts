@@ -46,14 +46,18 @@ describe("saved plan duplicate repair", () => {
     expect(repairSavedRdlDuplicates(state, "2026-12-23")).toBe(state);
   });
 
-  it("persists the repair when loading existing browser data", () => {
+  it("migrates future saved workouts and preserves their IDs and logs", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-22T12:00:00"));
     let saved = JSON.stringify(fixture());
     vi.stubGlobal("window", {});
     vi.stubGlobal("localStorage", { getItem: (key: string) => key === STORAGE_KEY ? saved : null, setItem: (_key: string, value: string) => { saved = value; } });
-    expect(loadState().planDays[0].sessions[0].strength![1].exerciseId).toBe("hip_thrust");
-    expect(JSON.parse(saved).planDays[0].sessions[0].strength[1].exerciseId).toBe("hip_thrust");
+    const loaded = loadState();
+    const ids = loaded.planDays[0].sessions[0].strength!.map((line) => line.exerciseId);
+    expect(ids).not.toContain("rdl");
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(loaded.planDays[0]).toMatchObject({ id: "day-1", status: "scheduled" });
+    expect(JSON.parse(saved).planVersion).toBe(2);
     expect(JSON.parse(saved).workoutLogs[0].id).toBe("log-1");
   });
 });

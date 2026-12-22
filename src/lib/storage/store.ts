@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { repairSavedRdlDuplicates } from "@/lib/plan/repair";
+import { repairSavedPlan } from "@/lib/plan/repair";
 import { emptyState, STORAGE_KEY, type AppState } from "./types";
 
 function canUseStorage(): boolean {
@@ -16,7 +16,7 @@ export function loadState(): AppState {
     const state = { ...emptyState(), ...JSON.parse(raw) } as AppState;
     let repaired: AppState;
     try {
-      repaired = repairSavedRdlDuplicates(state, format(new Date(), "yyyy-MM-dd"));
+      repaired = repairSavedPlan(state, format(new Date(), "yyyy-MM-dd"));
     } catch {
       return state;
     }
