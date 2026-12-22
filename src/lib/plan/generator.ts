@@ -22,8 +22,8 @@ function phaseForDay(daysToRace: number, totalDays: number): Phase {
   return fraction < 0.3 ? "foundation" : fraction < 0.6 ? "build" : "specific";
 }
 
-function pickExercise(ids: string[], input: AthletePlanInput): string | undefined {
-  const allowed = ids.filter((id) => !input.excludedExerciseIds.includes(id));
+function pickExercise(ids: string[], input: AthletePlanInput, used: ReadonlySet<string>): string | undefined {
+  const allowed = ids.filter((id) => !input.excludedExerciseIds.includes(id) && !used.has(id));
   const preferred = input.preferredExerciseIds.length ? input.preferredExerciseIds : DEFAULT_PREFERRED;
   return allowed.find((id) => preferred.includes(id)) ?? allowed[0];
 }
@@ -62,7 +62,7 @@ function strengthSession(input: AthletePlanInput, focus: LiftFocus, recovery: bo
     meLower: [
       { ids: hingeFirst ? hinge : squat, effort: "ME", objective: "Primary lower lift; alternate hinge and push" },
       { ids: hingeFirst ? squat : hinge, effort: "SKILL", objective: "Opposing primary lower pattern" },
-      ...(!recovery ? [{ ids: ["rdl", "hip_thrust", "leg_curl"], effort: "DE" as const, objective: "Braced lower hinge" }] : []),
+      ...(!recovery ? [{ ids: ["rdl", "hip_thrust"], effort: "DE" as const, objective: "Braced lower hinge" }] : []),
       { ids: ["leg_curl", "leg_extension", "calf_raise"], effort: "HYP", objective: "Lower accessory" },
     ],
     deUpper: [
@@ -79,9 +79,12 @@ function strengthSession(input: AthletePlanInput, focus: LiftFocus, recovery: bo
       ...(!recovery ? [{ ids: ["leg_extension", "calf_raise"], effort: "HYP" as const, objective: "Focused lower push" }] : []),
     ],
   };
+  const used = new Set<string>();
   const lines = specs[focus].flatMap((spec) => {
-    const id = pickExercise(spec.ids, input);
-    return id ? [strengthLine(input, id, spec.effort, spec.objective)] : [];
+    const id = pickExercise(spec.ids, input, used);
+    if (!id) return [];
+    used.add(id);
+    return [strengthLine(input, id, spec.effort, spec.objective)];
   });
   const titles: Record<LiftFocus, string> = { meUpper: "ME Upper", meLower: "ME Lower", deUpper: "DE Upper", deLower: "DE Lower" };
   return {

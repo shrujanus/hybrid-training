@@ -64,6 +64,25 @@ describe("Strength + Half-Marathon adapted for a marathon", () => {
     expect(days[0].sessions.at(-1)?.run?.distanceMi).toBeUndefined();
   });
 
+  it("selects distinct movements within every strength session", () => {
+    const days = generatePlan({ ...athlete, preferredExerciseIds: ["rdl", "back_squat", "leg_curl", "bench_press"] });
+    const lower = days[1].sessions.find((session) => session.title === "ME Lower")!;
+    expect(lower.strength?.filter((exercise) => exercise.exerciseId === "rdl")).toHaveLength(1);
+    expect(lower.strength?.some((exercise) => exercise.exerciseId === "hip_thrust")).toBe(true);
+    for (const session of days.flatMap((day) => day.sessions)) {
+      const ids = session.strength?.map((exercise) => exercise.exerciseId) ?? [];
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+
+  it("omits a repeated movement when all distinct alternatives are excluded", () => {
+    const days = generatePlan({ ...athlete, preferredExerciseIds: ["rdl", "back_squat"], excludedExerciseIds: ["hip_thrust"] });
+    const lower = days[1].sessions.find((session) => session.title === "ME Lower")!;
+    expect(lower.strength?.filter((exercise) => exercise.exerciseId === "rdl")).toHaveLength(1);
+    expect(lower.strength?.some((exercise) => exercise.exerciseId === "hip_thrust")).toBe(false);
+    expect(lower.notes).toContain("no selected exercise");
+  });
+
   it("does not schedule excluded exercises, including when every candidate is excluded", () => {
     const excluded = ["bench_press", "ohp", "incline_press", "db_press", "pogo_hops", "ab_skips", "skater_hops", "single_leg_hop"];
     const firstDay = generatePlan({ ...athlete, excludedExerciseIds: excluded })[0];
