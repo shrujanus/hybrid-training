@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { estimateFromSet } from "@/lib/calc/strength";
 import { generatePlan } from "@/lib/plan/generator";
 import { loadState, updateState } from "@/lib/storage/store";
+import { kgToLbs, lbsToKg } from "@/lib/units";
 import {
   planFromGenerated,
   RACE_DATE,
@@ -32,8 +33,8 @@ export function saveAthlete(partial: Record<string, unknown>): AthleteProfile {
         name: "Athlete",
         unitsWeight: "lbs",
         unitsDistance: "km",
-        availableDays: [1, 2, 3, 4, 5, 6],
-        preferredRestDay: 0,
+        availableDays: [0, 1, 2, 3, 4, 5, 6],
+        preferredRestDay: -1,
         gymAccess: true,
         equipment: [],
         preferredExercises: [],
@@ -59,8 +60,9 @@ function normalizeAthletePatch(partial: Record<string, unknown>): Partial<Athlet
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(partial)) {
     if (k === "lifts" || k === "id" || k === "createdAt") continue;
-    if (v === null || v === undefined) continue;
-    out[k] = v;
+    if (v === undefined) continue;
+    // An explicitly blank optional field clears its previous value.
+    out[k] = v === null ? undefined : v;
   }
   return out as Partial<AthleteProfile>;
 }
@@ -106,22 +108,32 @@ export function generateAndSavePlan(): { days: number; startDate: string; raceDa
 
   const startDate = format(new Date(), "yyyy-MM-dd");
   const raceDate = athlete.raceDate || RACE_DATE;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raceDate) || raceDate <= startDate) {
+    throw new Error("Enter a race date after today before generating your plan.");
+  }
+  const weightUnit = athlete.unitsWeight ?? "lbs";
 
   const days = generatePlan({
     startDate,
     raceDate,
     weeklyMileageMi: athlete.weeklyMileageMi ?? 15,
     longestRecentRunMi: athlete.longestRecentRunMi ?? 6,
-    availableDays: athlete.availableDays?.length ? athlete.availableDays : [1, 2, 3, 4, 5, 6],
-    preferredRestDay: athlete.preferredRestDay ?? 0,
+    availableDays: athlete.availableDays ?? [0, 1, 2, 3, 4, 5, 6],
+    preferredRestDay: athlete.preferredRestDay ?? -1,
     minutesPerDay: athlete.minutesPerDay ?? 75,
-    weightUnit: athlete.unitsWeight ?? "lbs",
+    weightUnit,
     distanceUnit: athlete.unitsDistance ?? "km",
     thresholdPaceMinPerMile: athlete.thresholdPaceMinPerMile,
     vvo2PaceMinPerMile: athlete.vvo2PaceMinPerMile,
     vt1PaceMinPerMile: athlete.vt1PaceMinPerMile,
     vt1HeartRate: athlete.vt1HeartRate,
-    lifts: state.lifts.map((l) => ({ exerciseId: l.exerciseId, training1RM: l.training1RM })),
+    lifts: state.lifts.map((l) => ({
+      exerciseId: l.exerciseId,
+      training1RM:
+        l.unit === weightUnit ? l.training1RM :
+        l.unit === "kg" && weightUnit === "lbs" ? kgToLbs(l.training1RM) :
+        l.unit === "lbs" && weightUnit === "kg" ? lbsToKg(l.training1RM) : l.training1RM,
+    })),
     preferredExerciseIds: athlete.preferredExercises ?? [],
     excludedExerciseIds: athlete.excludedExercises ?? [],
   });
@@ -154,6 +166,7 @@ export function logWorkout(input: {
   sessionIndex?: number;
   missed?: boolean;
   markComplete?: boolean;
+  replaceExisting?: boolean;
   actualDistanceMi?: number;
   actualPaceMinPerMile?: number;
   actualDurationMin?: number;
@@ -187,12 +200,37 @@ export function logWorkout(input: {
       }
     }
 
+    const existingIndex = input.replaceExisting && input.planDayId
+      ? state.workoutLogs.findIndex((entry) => entry.planDayId === input.planDayId && entry.sessionIndex === (input.sessionIndex ?? 0))
+      : -1;
+    const workoutLogs = existingIndex >= 0
+      ? state.workoutLogs.map((entry, index) => index === existingIndex ? { ...log, id: entry.id, completedAt: entry.completedAt } : entry)
+      : [log, ...state.workoutLogs].slice(0, 500);
     return {
       ...state,
       planDays,
-      workoutLogs: [log, ...state.workoutLogs].slice(0, 500),
+      workoutLogs,
     };
   });
+}
+
+export function logWeight(weightKg: number): AthleteProfile {
+  return updateState((state) => {
+    if (!state.athlete) return state;
+    const now = new Date();
+    const today = format(now, "yyyy-MM-dd");
+    const entry = { id: crypto.randomUUID(), date: today, weightKg };
+    const existingIdx = state.weightLogs.findIndex((w) => w.date === today);
+    const weightLogs =
+      existingIdx >= 0
+        ? state.weightLogs.map((w, i) => (i === existingIdx ? entry : w))
+        : [...state.weightLogs, entry];
+    return {
+      ...state,
+      athlete: { ...state.athlete, weightKg, updatedAt: now.toISOString() },
+      weightLogs,
+    };
+  }).athlete!;
 }
 
 export function getProgress() {
@@ -201,6 +239,7 @@ export function getProgress() {
 
   const completed = state.planDays.filter((d) => d.status === "completed").length;
   const missed = state.planDays.filter((d) => d.status === "missed").length;
+  const decided = completed + missed;
   const mileageByWeek: Record<string, number> = {};
   for (const log of state.workoutLogs) {
     if (!log.actualDistanceMi) continue;
@@ -220,9 +259,11 @@ export function getProgress() {
       completed,
       missed,
       scheduled: state.planDays.length,
-      rate: state.planDays.length ? completed / state.planDays.length : 0,
+      rate: decided > 0 ? completed / decided : 0,
     },
-    mileageByWeek: Object.entries(mileageByWeek).map(([week, miles]) => ({ week, miles })),
+    mileageByWeek: Object.entries(mileageByWeek)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([week, miles]) => ({ week, miles })),
     paceSeries: state.workoutLogs
       .filter((l) => l.actualPaceMinPerMile)
       .map((l) => ({

@@ -1,6 +1,6 @@
 # Hybrid Marathon Training
 
-Personalized hybrid strength + marathon training app based on **Alex Viada, *The Ultimate Hybrid Athlete* (2025)**.
+Hybrid strength + marathon training app based on the **Strength + Half-Marathon** template in Alex Viada's *The Ultimate Hybrid Athlete* (2025), which the book also adapts for marathon preparation.
 
 **Race target:** June 6, 2027
 
@@ -68,4 +68,6 @@ Because data is browser-local, use **Profile → Download backup / Import backup
 
 ## Methodology note
 
-**FTE** is not defined in the 2025 book edition used here. See `methodology/REFERENCE.md`.
+The book does not specify a fixed marathon mileage progression, recovery-week frequency, or marathon taper length for this template. Calendar and progression choices made by the app are not book prescriptions. Logged training does not automatically adjust later workouts. The book describes this program as unsuitable for novice runners. See `methodology/REFERENCE.md` for source pages and limitations.
+
+**FTE** is not defined in the supplied edition.

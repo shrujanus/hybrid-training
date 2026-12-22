@@ -1,34 +1,6 @@
 import Link from "next/link";
-import { DemoSeedButton } from "@/components/DemoSeedButton";
 
 export default function HomePage() {
-  return (
-    <div className="hero min-h-screen">
-      <div className="hero-content text-center max-w-2xl flex-col gap-8">
-        <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-base-content/60 mb-3">June 6, 2027</p>
-          <h1 className="display text-5xl md:text-6xl font-bold leading-tight">
-            Hybrid<span className="text-primary">Marathon</span>
-          </h1>
-          <p className="mt-4 text-base-content/70 text-lg">
-            Personalized strength + endurance programming from Viada&apos;s hybrid methodology —
-            assessments, calculated loads, and a day-by-day plan to the start line.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Link href="/onboarding" className="btn btn-primary btn-lg">
-            Start onboarding
-          </Link>
-          <DemoSeedButton className="btn btn-secondary btn-lg" />
-          <Link href="/dashboard" className="btn btn-outline btn-lg">
-            Open dashboard
-          </Link>
-        </div>
-        <p className="text-xs text-base-content/50 max-w-md">
-          Use <strong>Load demo data</strong> to fill the dashboard with a fake athlete, lifts, plan, and
-          workout history — then explore UI without completing onboarding.
-        </p>
-      </div>
-    </div>
-  );
+  return <div className="min-h-screen bg-[#101312] px-6 py-6 sm:px-10"><div className="mx-auto max-w-6xl"><header className="flex items-center justify-between"><Link href="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight"><span className="flex size-8 items-center justify-center rounded-[10px] bg-[#c8f16a] text-[#142009]">↗</span>MILE<span className="-ml-2 text-[#c8f16a]">/</span>FORM</Link><Link href="/dashboard" className="text-sm font-semibold text-[#b2c0b5] hover:text-white">Open dashboard ↗</Link></header>
+    <section className="grid min-h-[75vh] items-center gap-12 py-20 lg:grid-cols-2"><div><p className="app-eyebrow text-[#c8f16a]">Run far. Stay strong.</p><h1 className="display mt-6 text-[54px] font-bold leading-[1.02] sm:text-[76px]">Built for the <span className="text-[#c8f16a]">long run.</span></h1><p className="mt-6 max-w-md text-base leading-7 text-[#a4b1a6]">Your marathon training, strength work, and progress in one simple place. Show up for today, build toward race day.</p><div className="mt-8 flex flex-wrap gap-4"><Link href="/onboarding" className="app-button">Build my plan ↗</Link><Link href="/dashboard" className="rounded-xl border border-[#3c493f] px-5 py-3.5 text-sm font-semibold text-[#cbd5cd] hover:border-[#c8f16a]">View my training</Link></div></div><div className="app-card mini-grid relative overflow-hidden p-7 sm:p-10"><div className="absolute right-0 top-0 size-64 rounded-full bg-[#b0e35e]/10 blur-3xl"/><div className="relative"><div className="flex justify-between"><span className="app-eyebrow">Your next chapter</span><span className="text-[#c8f16a]">↗</span></div><p className="display mt-14 text-4xl font-bold">One day.<br/>One workout.<br/><span className="text-[#c8f16a]">One finish line.</span></p><div className="mt-12 grid grid-cols-3 gap-3 border-t border-[#364139] pt-6"><div><p className="text-xl font-bold">Run</p><p className="mt-1 text-xs text-[#87978b]">Build endurance</p></div><div><p className="text-xl font-bold">Lift</p><p className="mt-1 text-xs text-[#87978b]">Keep your strength</p></div><div><p className="text-xl font-bold">Track</p><p className="mt-1 text-xs text-[#87978b]">See your progress</p></div></div></div></div></section><footer className="border-t border-[#28312a] py-5 text-xs text-[#738278]">Made for the miles ahead.</footer></div></div>;
 }

@@ -55,6 +55,8 @@ export interface AthleteProfile {
   unitsDistance: "mi" | "km";
   weeklyMileageMi?: number;
   longestRecentRunMi?: number;
+  goalMarathonMinutes?: number;
+  recentHalfMarathonMinutes?: number;
   runFrequencyPerWeek?: number;
   trainingAgeBand?: string;
   vvo2DistanceMiles?: number;

@@ -1,28 +1,8 @@
 # Manual test guide — Hybrid Marathon Training
 
-Use this while clicking through the app. Demo data skips onboarding so you can inspect the UI first.
+Use this while clicking through the app.
 
 **Dev URL:** http://localhost:3000/
-
----
-
-## 0. Load demo data (fastest UI check)
-
-**What you’re testing:** Fake athlete + full plan + lift numbers + progress charts.
-
-**Steps:**
-1. Open the home page.
-2. Click **Load demo data**.
-3. Confirm the dialog (it replaces local browser data).
-4. You should land on **Dashboard** for athlete **Alex Demo**.
-
-**What you should see:**
-- Days-to-marathon countdown (toward June 6, 2027).
-- Current phase (e.g. foundation).
-- Today’s run and/or strength cards with **real calculated weights** (kg) on strength rows.
-- Upcoming list with Done/scheduled badges.
-
-**Then spot-check:** Calendar → Today → Progress → Profile → Plan (see sections below).
 
 ---
 
@@ -32,10 +12,9 @@ Use this while clicking through the app. Demo data skips onboarding so you can i
 
 | Step | Action | Expected |
 |------|--------|----------|
-| 1.1 | Open `/` | Brand **HybridMarathon**, race date eyebrow, three actions |
+| 1.1 | Open `/` | Brand **HybridMarathon**, race date eyebrow, two actions |
 | 1.2 | **Start onboarding** | Multi-step wizard, step 1 Profile |
-| 1.3 | **Load demo data** | Confirm → dashboard filled |
-| 1.4 | **Open dashboard** (no data) | Prompt to onboard or load demo |
+| 1.3 | **Open dashboard** (no data) | Prompt to start onboarding |
 
 ---
 
@@ -92,7 +71,7 @@ Use this while clicking through the app. Demo data skips onboarding so you can i
 
 | Step | Action | Expected |
 |------|--------|----------|
-| 3.1 | After demo or onboarding | Countdown, phase, weight, today’s sessions |
+| 3.1 | After onboarding | Countdown, phase, weight, today’s sessions |
 | 3.2 | Read a **run** card | Pace, warm-up / main / cooldown |
 | 3.3 | Read a **strength** card | Table: exercise, sets, reps, **weight lbs**, rest |
 | 3.4 | Tap an upcoming day | Opens `/workout?date=…` detail |
@@ -125,7 +104,7 @@ Use this while clicking through the app. Demo data skips onboarding so you can i
 | 5.2 | Toggle **Week** | Single-week layout |
 | 5.3 | Prev/Next | Dates change |
 | 5.4 | Click a day with workouts | Detail page for that date |
-| 5.5 | Sundays (demo) | Prefer **Rest** (or mobility if unavailable) |
+| 5.5 | Preferred rest day (e.g. Sundays) | Prefer **Rest** (or mobility if unavailable) |
 
 ---
 
@@ -143,8 +122,8 @@ Use this while clicking through the app. Demo data skips onboarding so you can i
 
 | Step | Action | Expected |
 |------|--------|----------|
-| 7.1 | Open **Progress** after demo | Consistency %, mileage bars, pace line |
-| 7.2 | Strength table | Training 1RMs for demo lifts |
+| 7.1 | Open **Progress** after logging workouts | Consistency %, distance bars, pace line |
+| 7.2 | Strength table | Training 1RMs for recorded lifts |
 | 7.3 | Assessment anchors | Threshold / vVO2 / VT1 / FTP shown |
 
 ---
@@ -153,7 +132,7 @@ Use this while clicking through the app. Demo data skips onboarding so you can i
 
 | Step | Action | Expected |
 |------|--------|----------|
-| 8.1 | Open **Profile** (mobile dock includes it) | Alex Demo / your athlete |
+| 8.1 | Open **Profile** (mobile dock includes it) | Your athlete profile |
 | 8.2 | Update weight → Save | Value updates |
 | 8.3 | **Download backup** | JSON file downloads |
 | 8.4 | **Clear local data** | Confirm → empty profile |

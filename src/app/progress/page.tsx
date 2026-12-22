@@ -1,150 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { formatPace, formatPaceLabel } from "@/lib/calc/running";
+import Link from "next/link";
+import { Bar, BarChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatPace } from "@/lib/calc/running";
 import { getAthlete, getProgress } from "@/lib/services/athlete";
-import { miToKm, minPerMileToMinPerKm } from "@/lib/units";
+import { miToKm, minPerMileToMinPerKm, roundKm } from "@/lib/units";
 
 type ProgressData = Exclude<ReturnType<typeof getProgress>, { empty: true }>;
-
+const tooltip = { backgroundColor:"#222a24", border:"1px solid #3d4c40", borderRadius:12, fontSize:12, color:"#eff3e9" };
 export default function ProgressPage() {
   const [data, setData] = useState<ProgressData | { empty: true } | null>(null);
-  const [distanceUnit, setDistanceUnit] = useState<"mi" | "km">("km");
-
-  useEffect(() => {
-    setData(getProgress());
-    setDistanceUnit(getAthlete()?.unitsDistance ?? "km");
-  }, []);
-
-  if (!data) return <div className="p-6">Loading…</div>;
-  if (data.empty) {
-    return <div className="p-6">No progress data yet. Complete onboarding and log workouts.</div>;
-  }
-
-  const volumeSeries = data.mileageByWeek.map((row) => ({
-    week: row.week,
-    km: distanceUnit === "km" ? miToKm(row.miles) : row.miles,
-  }));
-  const paceSeries = data.paceSeries.map((row) => ({
-    ...row,
-    pace: distanceUnit === "km" ? minPerMileToMinPerKm(row.pace) : row.pace,
-  }));
-
-  return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
-      <h1 className="display text-3xl font-bold">Progress</h1>
-
-      <div className="grid md:grid-cols-3 gap-3">
-        <Stat label="Completed" value={String(data.consistency.completed)} />
-        <Stat label="Missed" value={String(data.consistency.missed)} />
-        <Stat label="Consistency" value={`${Math.round(data.consistency.rate * 100)}%`} />
-      </div>
-
-      <div className="bg-base-200 rounded-box p-4">
-        <h2 className="font-semibold mb-3">Weekly distance ({distanceUnit})</h2>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={volumeSeries}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="week" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="km" fill="oklch(0.7 0.15 200)" radius={4} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="bg-base-200 rounded-box p-4">
-        <h2 className="font-semibold mb-3">Logged pace (min/{distanceUnit})</h2>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={paceSeries}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} reversed domain={["auto", "auto"]} />
-              <Tooltip
-                formatter={(v) =>
-                  typeof v === "number" ? `${formatPace(v)}/${distanceUnit}` : String(v)
-                }
-              />
-              <Line type="monotone" dataKey="pace" stroke="oklch(0.75 0.18 145)" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="bg-base-200 rounded-box p-4">
-        <h2 className="font-semibold mb-3">Strength training maxes</h2>
-        <div className="overflow-x-auto">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Lift</th>
-                <th>True 1RM</th>
-                <th>Training 1RM</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.lifts.map((l) => (
-                <tr key={l.exerciseName}>
-                  <td>{l.exerciseName}</td>
-                  <td>
-                    {l.true1RM.toFixed(1)} {l.unit}
-                  </td>
-                  <td>
-                    {l.training1RM.toFixed(1)} {l.unit}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="bg-base-200 rounded-box p-4 text-sm space-y-1">
-        <h2 className="font-semibold mb-2">Assessment anchors</h2>
-        <p>
-          Threshold pace:{" "}
-          {data.assessments.thresholdPaceMinPerMile
-            ? formatPaceLabel(data.assessments.thresholdPaceMinPerMile, distanceUnit)
-            : "—"}
-        </p>
-        <p>
-          vVO2 pace:{" "}
-          {data.assessments.vvo2PaceMinPerMile
-            ? formatPaceLabel(data.assessments.vvo2PaceMinPerMile, distanceUnit)
-            : "—"}
-        </p>
-        <p>
-          VT1 pace:{" "}
-          {data.assessments.vt1PaceMinPerMile
-            ? formatPaceLabel(data.assessments.vt1PaceMinPerMile, distanceUnit)
-            : "—"}
-        </p>
-        <p>VT1 HR: {data.assessments.vt1HeartRate ?? "—"}</p>
-        <p>FTP: {data.assessments.ftpWatts ?? "—"} W</p>
-      </div>
-    </div>
-  );
+  const [unit, setUnit] = useState<"mi"|"km">("km");
+  useEffect(() => { Promise.resolve().then(() => { setData(getProgress()); setUnit(getAthlete()?.unitsDistance ?? "km"); }); }, []);
+  if (!data) return <div className="p-8 text-[#89968d]">Loading your progress…</div>;
+  if (data.empty) return <div className="px-6 py-20 text-center"><h1 className="display text-3xl font-bold">Progress starts here.</h1><Link href="/onboarding" className="app-button mt-6">Build my plan ↗</Link></div>;
+  const distance = data.mileageByWeek.slice(-10).map((row) => ({ week: row.week, value: roundKm(unit === "km" ? miToKm(row.miles) : row.miles, 1) }));
+  const pace = data.paceSeries.slice(-20).map((row) => ({ ...row, pace: unit === "km" ? minPerMileToMinPerKm(row.pace) : row.pace }));
+  const decided = data.consistency.completed + data.consistency.missed;
+  return <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:py-10"><p className="app-eyebrow">The work adds up</p><h1 className="display mt-2 text-4xl font-bold">Your progress<span className="text-[#c8f16a]">.</span></h1><p className="mt-2 text-sm text-[#95a398]">A little further, one session at a time.</p>
+    <div className="mt-7 grid grid-cols-2 gap-3"><div className="app-card p-5"><p className="app-eyebrow">Sessions completed</p><p className="display mt-3 text-3xl font-bold">{data.consistency.completed}</p></div><div className="app-card p-5"><p className="app-eyebrow">Consistency</p><p className="display mt-3 text-3xl font-bold">{decided ? `${Math.round(data.consistency.rate * 100)}%` : "—"}</p><p className="mt-1 text-xs text-[#829187]">Of completed and missed days</p></div></div>
+    <div className="mt-4 grid gap-4 lg:grid-cols-2"><section className="app-card p-5 sm:p-6"><p className="app-eyebrow">Running</p><h2 className="display mt-2 text-xl font-bold">Weekly distance</h2><p className="mt-1 text-xs text-[#87978b]">Distance you’ve logged · {unit}</p><div className="mt-5 h-64">{distance.length ? <ResponsiveContainer width="100%" height="100%"><BarChart data={distance}><XAxis dataKey="week" tick={{fill:"#819088",fontSize:10}} tickLine={false} axisLine={false}/><YAxis width={30} tick={{fill:"#819088",fontSize:10}} tickLine={false} axisLine={false}/><Tooltip contentStyle={tooltip} formatter={(v) => [`${v} ${unit}`, "Distance"]}/><Bar dataKey="value" fill="#c8f16a" radius={[5,5,0,0]} maxBarSize={40}/></BarChart></ResponsiveContainer> : <Empty>Log a run to see your weekly distance.</Empty>}</div></section>
+    <section className="app-card p-5 sm:p-6"><p className="app-eyebrow">Running</p><h2 className="display mt-2 text-xl font-bold">Pace over time</h2><p className="mt-1 text-xs text-[#87978b]">Your logged pace · min/{unit}</p><div className="mt-5 h-64">{pace.length ? <ResponsiveContainer width="100%" height="100%"><LineChart data={pace}><XAxis dataKey="date" tick={{fill:"#819088",fontSize:10}} tickLine={false} axisLine={false}/><YAxis width={40} reversed domain={["auto","auto"]} tickFormatter={(v) => formatPace(Number(v))} tick={{fill:"#819088",fontSize:10}} tickLine={false} axisLine={false}/><Tooltip contentStyle={tooltip} formatter={(v) => [typeof v === "number" ? `${formatPace(v)}/${unit}` : String(v), "Pace"]}/><Line type="monotone" dataKey="pace" stroke="#c8f16a" strokeWidth={2.5} dot={{r:3, fill:"#c8f16a"}}/></LineChart></ResponsiveContainer> : <Empty>Log a pace to see your trend.</Empty>}</div></section></div>
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#354132] bg-[#1a231a] p-5"><div><p className="text-sm font-bold">Keep the streak going.</p><p className="mt-1 text-xs text-[#93a296]">Log your workouts to keep your progress up to date.</p></div><Link href="/today" className="app-link">Log today’s workout ↗</Link></div>
+  </div>;
 }
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-base-200 rounded-box p-4">
-      <div className="text-xs uppercase opacity-60">{label}</div>
-      <div className="text-2xl font-semibold mt-1">{value}</div>
-    </div>
-  );
-}
+function Empty({children}:{children:React.ReactNode}) { return <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-[#36423a] px-4 text-center text-sm text-[#89998d]">{children}</div>; }

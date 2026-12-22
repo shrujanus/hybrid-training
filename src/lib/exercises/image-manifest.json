@@ -1,0 +1,480 @@
+{
+  "back_squat": {
+    "images": [
+      "/exercises/back_squat-0.jpg",
+      "/exercises/back_squat-1.jpg"
+    ],
+    "exerciseId": 1801,
+    "credits": [
+      {
+        "author": "Workout Guru",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1801/60043328-1cfb-4289-9865-aaf64d5aaa28.jpg"
+      },
+      {
+        "author": "Workout Guru",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1801/68720d5e-f422-47ac-81e4-c7b51144d302.jpg"
+      }
+    ]
+  },
+  "front_squat": {
+    "images": [
+      "/exercises/front_squat-0.png",
+      "/exercises/front_squat-1.png"
+    ],
+    "exerciseId": 257,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/191/Front-squat-1-857x1024.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/191/Front-squat-2-857x1024.png"
+      }
+    ]
+  },
+  "goblet_squat": {
+    "images": [
+      "/exercises/goblet_squat-0.jpg",
+      "/exercises/goblet_squat-1.jpg"
+    ],
+    "exerciseId": 203,
+    "credits": [
+      {
+        "author": "philip",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/203/1c052351-2af0-4227-aeb0-244008e4b0a8.jpeg"
+      },
+      {
+        "author": "philip",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/203/2ab30113-4e08-4d39-9d23-d901ce2c0971.jpeg"
+      }
+    ]
+  },
+  "split_squat": {
+    "images": [
+      "/exercises/split_squat-0.png"
+    ],
+    "exerciseId": 988,
+    "credits": [
+      {
+        "author": "Franpol",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/988/6283b258-a4d7-4833-84f7-a38987022d3d.png"
+      }
+    ]
+  },
+  "walking_lunge": {
+    "images": [
+      "/exercises/walking_lunge-0.png",
+      "/exercises/walking_lunge-1.png"
+    ],
+    "exerciseId": 206,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/113/Walking-lunges-1.png"
+      },
+      {
+        "author": "nishant0712",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/206/6ec66efd-e74f-4142-bed1-0a0ac74e3294.png"
+      }
+    ]
+  },
+  "conventional_dl": {
+    "images": [
+      "/exercises/conventional_dl-0.jpg"
+    ],
+    "exerciseId": 184,
+    "credits": [
+      {
+        "author": "philip",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/184/1709c405-620a-4d07-9658-fade2b66a2df.jpeg"
+      }
+    ]
+  },
+  "good_morning": {
+    "images": [
+      "/exercises/good_morning-0.png",
+      "/exercises/good_morning-1.png"
+    ],
+    "exerciseId": 1392,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/1392/a02c9c7d-f42d-43e0-9946-1b99b014daee.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/1392/af848376-3db3-4b16-a056-4aa936d49da4.png"
+      }
+    ]
+  },
+  "hip_thrust": {
+    "images": [
+      "/exercises/hip_thrust-0.webp"
+    ],
+    "exerciseId": 294,
+    "credits": [
+      {
+        "author": "gustavo5",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/294/dadbda04-7720-4f0f-8dd6-2d6c919bf875.webp"
+      }
+    ]
+  },
+  "bench_press": {
+    "images": [
+      "/exercises/bench_press-0.png",
+      "/exercises/bench_press-1.png"
+    ],
+    "exerciseId": 73,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/192/Bench-press-1.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/192/Bench-press-2.png"
+      }
+    ]
+  },
+  "ohp": {
+    "images": [
+      "/exercises/ohp-0.webp"
+    ],
+    "exerciseId": 1893,
+    "credits": [
+      {
+        "author": "nishant0712",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1893/7dbad19e-0616-41fd-9d7d-3e21649c0eea.png",
+        "modified": "resized and converted to WebP"
+      }
+    ]
+  },
+  "incline_press": {
+    "images": [
+      "/exercises/incline_press-0.png",
+      "/exercises/incline_press-1.png"
+    ],
+    "exerciseId": 538,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/41/Incline-bench-press-1.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/41/Incline-bench-press-2.png"
+      }
+    ]
+  },
+  "db_press": {
+    "images": [
+      "/exercises/db_press-0.png",
+      "/exercises/db_press-1.png"
+    ],
+    "exerciseId": 75,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-2.png"
+      }
+    ]
+  },
+  "dip": {
+    "images": [
+      "/exercises/dip-0.png"
+    ],
+    "exerciseId": 194,
+    "credits": [
+      {
+        "author": "cshep442",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/194/34600351-8b0b-4cb0-8daa-583537be15b0.png"
+      }
+    ]
+  },
+  "pullup": {
+    "images": [
+      "/exercises/pullup-0.jpg"
+    ],
+    "exerciseId": 475,
+    "credits": [
+      {
+        "author": "Imobard",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg"
+      }
+    ]
+  },
+  "barb_row": {
+    "images": [
+      "/exercises/barb_row-0.png",
+      "/exercises/barb_row-1.png"
+    ],
+    "exerciseId": 83,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-1.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/109/Barbell-rear-delt-row-2.png"
+      }
+    ]
+  },
+  "chinup": {
+    "images": [
+      "/exercises/chinup-0.png",
+      "/exercises/chinup-1.png"
+    ],
+    "exerciseId": 152,
+    "credits": [
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png"
+      },
+      {
+        "author": "Everkinetic",
+        "license": 1,
+        "source": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png"
+      }
+    ]
+  },
+  "seated_row": {
+    "images": [
+      "/exercises/seated_row-0.png",
+      "/exercises/seated_row-1.png"
+    ],
+    "exerciseId": 1117,
+    "credits": [
+      {
+        "author": "Franpol",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1117/2555c4c3-a84d-47db-b83b-cbf721f12e45.png"
+      },
+      {
+        "author": "Franpol",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1117/e74255c0-67a0-4309-b78d-2d79e6ff8c11.png"
+      }
+    ]
+  },
+  "leg_curl": {
+    "images": [
+      "/exercises/leg_curl-0.png"
+    ],
+    "exerciseId": 364,
+    "credits": [
+      {
+        "author": "Franpol",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/364/b318dde9-f5f2-489f-940a-cd864affb9e3.png"
+      }
+    ]
+  },
+  "leg_extension": {
+    "images": [
+      "/exercises/leg_extension-0.webp",
+      "/exercises/leg_extension-1.png"
+    ],
+    "exerciseId": 369,
+    "credits": [
+      {
+        "author": "gustavo5",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/369/3f31c84f-a6d9-4476-924e-c3766f006798.webp"
+      },
+      {
+        "author": "Franpol",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/369/78c915d1-e46d-4d30-8124-65d68664c3ef.png"
+      }
+    ]
+  },
+  "calf_raise": {
+    "images": [
+      "/exercises/calf_raise-0.jpg",
+      "/exercises/calf_raise-1.jpg"
+    ],
+    "exerciseId": 622,
+    "credits": [
+      {
+        "author": "clafal",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/622/9a429bd0-afd3-4ad0-8043-e9beec901c81.jpeg"
+      },
+      {
+        "author": "clafal",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/622/d6d57067-97de-462e-a8bb-15228d730323.jpeg"
+      }
+    ]
+  },
+  "rdl": {
+    "images": [
+      "/exercises/rdl-0.webp"
+    ],
+    "exerciseId": 1652,
+    "credits": [
+      {
+        "author": "AlucardEvil40",
+        "license": 2,
+        "source": "https://wger.de/media/exercise-images/1652/0306c8c0-70cc-45d4-92de-6fa72ceaa834.webp"
+      }
+    ]
+  },
+  "face_pull": {
+    "images": [
+      "/exercises/illustration-face_pull.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "pogo_hops": {
+    "images": [
+      "/exercises/illustration-pogo_hops.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "ab_skips": {
+    "images": [
+      "/exercises/illustration-ab_skips.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "single_leg_hop": {
+    "images": [
+      "/exercises/illustration-single_leg_hop.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "skater_hops": {
+    "images": [
+      "/exercises/illustration-skater_hops.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "lat_pulldown": {
+    "images": [
+      "/exercises/illustration-lat_pulldown.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "leg_press": {
+    "images": [
+      "/exercises/illustration-leg_press.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "trap_bar_dl": {
+    "images": [
+      "/exercises/illustration-trap_bar_dl.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "belt_squat": {
+    "images": [
+      "/exercises/illustration-belt_squat.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "farmers_carry": {
+    "images": [
+      "/exercises/illustration-farmers_carry.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "sled_push": {
+    "images": [
+      "/exercises/illustration-sled_push.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "sled_pull": {
+    "images": [
+      "/exercises/illustration-sled_pull.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "sandbag_carry": {
+    "images": [
+      "/exercises/illustration-sandbag_carry.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "ab_wheel": {
+    "images": [
+      "/exercises/illustration-ab_wheel.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "dead_bug": {
+    "images": [
+      "/exercises/illustration-dead_bug.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "side_plank": {
+    "images": [
+      "/exercises/illustration-side_plank.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "hanging_knee_raise": {
+    "images": [
+      "/exercises/illustration-hanging_knee_raise.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  },
+  "ladder_footspeed": {
+    "images": [
+      "/exercises/illustration-ladder_footspeed.webp"
+    ],
+    "credits": [],
+    "source": "generated"
+  }
+}

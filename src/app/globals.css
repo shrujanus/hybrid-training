@@ -1,25 +1,30 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: dark --default, business;
+  themes: dark --default;
 }
 
 @theme inline {
-  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Segoe UI Semibold", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  color-scheme: dark;
+:root {
+  --surface: #161a19;
+  --surface-raised: #1c211f;
+  --line: #303734;
+  --muted: #909c94;
+  --lime: #c8f16a;
 }
-
-body {
-  font-family: var(--font-sans);
-  min-height: 100vh;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 20% -10%, oklch(0.35 0.08 250 / 0.35), transparent),
-    radial-gradient(ellipse 60% 40% at 100% 0%, oklch(0.3 0.06 160 / 0.25), transparent);
-}
-
-.display {
-  font-family: var(--font-display);
-}
+html { color-scheme: dark; background: #101312; }
+body { font-family: var(--font-sans); min-height: 100vh; background: #101312; color: #eff3e9; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.display { font-family: var(--font-display); letter-spacing: -.04em; }
+.app-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+.app-eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.app-link { color: var(--lime); font-size: 13px; font-weight: 700; }
+.app-link:hover { color: #e2ff9b; }
+.app-button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border-radius: 10px; padding: .85rem 1.15rem; background: var(--lime); color: #16200c; font-size: .84rem; font-weight: 800; transition: background .2s, transform .2s; }
+.app-button:hover { background: #dcfa98; transform: translateY(-1px); }
+.app-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.mini-grid { background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg,#ffffff08 1px, transparent 1px); background-size: 32px 32px; }
+[data-theme="dark"] { --color-primary: #c8f16a; --color-primary-content: #142009; --color-base-100: #101312; --color-base-200: #191f1b; --color-base-300: #29322b; --color-base-content: #eff3e9; }
